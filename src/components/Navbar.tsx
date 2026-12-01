@@ -1,58 +1,136 @@
-import { useState } from 'react'
-import { NavLink, Link } from 'react-router-dom'
-import { nav, profile } from '../data/content'
+import { useEffect, useRef, useState } from 'react'
+import { NavLink, Link, useLocation } from 'react-router-dom'
+import { nav, appendix, profile } from '../data/content'
+import type { AppendixItem } from '../data/content'
 import ThemeToggle from './ThemeToggle'
 
 /**
- * Sticky top navigation.
- * - NavLink (vs Link) knows whether its route is active, so we can style
- *   the current page differently — like a highlighted tab in an editor.
- * - Mobile: a hamburger toggles a slide-down panel. State lives here and
- *   closes on every link click.
- * - Colours are SEMANTIC tokens (bg-canvas, text-fg, border-line), so this
- *   file has zero `dark:` classes and is correct in both themes.
+ * The MASTHEAD (spec 010): four headings, ai-2027 style —
+ * engineering · software · appendix ▾ · about — menu top right in one
+ * line, the big serif name top left (the name is the way home to the
+ * research story). No slash prefixes (owner request).
+ *
+ * The appendix dropdown opens on CLICK, not hover: hover menus fail on
+ * touch screens and flicker at the edges. It closes on outside click,
+ * on Escape, and after choosing — the three exits users reach for.
  */
+
+function AppendixEntry({ item, onPick }: { item: AppendixItem; onPick: () => void }) {
+  const cls =
+    'flex items-center justify-between gap-3 rounded-md px-3 py-2 font-mono text-sm ' +
+    'text-fg-muted transition-colors hover:bg-accent-soft/40 hover:text-accent'
+  const badge = item.note && <span className="tag text-[10px]">{item.note}</span>
+  if (item.to) {
+    return (
+      <Link to={item.to} className={cls} onClick={onPick}>
+        {item.label} {badge}
+      </Link>
+    )
+  }
+  return (
+    <a href={item.href} download={item.download} className={cls} onClick={onPick}>
+      {item.label} {badge}
+    </a>
+  )
+}
+
 export default function Navbar() {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(false) // mobile panel
+  const [drop, setDrop] = useState(false) // appendix dropdown
+  const dropRef = useRef<HTMLLIElement>(null)
+  const { pathname } = useLocation()
+
+  /* Close the dropdown from the outside world: a click elsewhere or the
+     Escape key. Listeners exist only while it is open — add on open,
+     remove on close — so the page pays nothing the rest of the time. */
+  useEffect(() => {
+    if (!drop) return
+    const onDown = (e: MouseEvent) => {
+      if (dropRef.current && !dropRef.current.contains(e.target as Node)) setDrop(false)
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setDrop(false)
+    }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [drop])
+
+  const allAppendix = [...appendix.items, ...appendix.ventures]
+  const appendixActive = allAppendix.some(
+    (i) => i.to && pathname.startsWith(i.to.split('#')[0]),
+  )
 
   const linkClasses = ({ isActive }: { isActive: boolean }) =>
     ['font-mono text-sm transition-colors px-1 py-0.5', isActive ? 'text-accent' : 'text-fg-faint hover:text-fg'].join(' ')
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line bg-canvas/80 backdrop-blur-md">
-      <nav aria-label="Main" className="container-content flex h-16 items-center justify-between">
-        {/* Wordmark */}
-        <Link
-          to="/"
-          className="group flex items-center gap-2 font-mono text-sm font-semibold text-fg"
-          onClick={() => setOpen(false)}
-        >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-accent/60 bg-accent-soft/50 text-accent transition-shadow group-hover:shadow-glow-sm">
-            &gt;_
-          </span>
-          <span>
-            {profile.firstName.toLowerCase()}
-            <span className="text-accent">.dev</span>
-          </span>
-        </Link>
-
-        {/* Desktop links */}
-        <div className="hidden items-center gap-6 lg:flex">
+    /* No bottom hairline (owner request, 30 Nov) — the masthead floats
+       on the paper like ai-2027's. */
+    <header>
+      <div className="container-content pb-7 pt-5">
+        {/* ── Menu — one thin line, top right (desktop) ── */}
+        <div className="hidden items-center justify-end gap-6 lg:flex">
           <ul className="flex items-center gap-6">
-            {nav.map((item) => (
-              <li key={item.to}>
-                <NavLink to={item.to} end={item.to === '/'} className={linkClasses}>
-                  <span className="text-accent/60">/</span>
-                  {item.label}
-                </NavLink>
-              </li>
-            ))}
+            <li>
+              <NavLink to={nav[0].to} className={linkClasses}>
+                {nav[0].label}
+              </NavLink>
+            </li>
+            <li>
+              <NavLink to={nav[1].to} className={linkClasses}>
+                {nav[1].label}
+              </NavLink>
+            </li>
+
+            {/* appendix ▾ */}
+            <li className="relative" ref={dropRef}>
+              <button
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded={drop}
+                onClick={() => setDrop((v) => !v)}
+                className={[
+                  'flex items-center gap-1 px-1 py-0.5 font-mono text-sm transition-colors',
+                  appendixActive || drop ? 'text-accent' : 'text-fg-faint hover:text-fg',
+                ].join(' ')}
+              >
+                {appendix.label}
+                <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" className={drop ? 'rotate-180 transition-transform' : 'transition-transform'}>
+                  <path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                </svg>
+              </button>
+
+              {drop && (
+                <div
+                  role="menu"
+                  className="absolute right-0 top-full z-50 mt-2 w-60 rounded-xl2 border border-line bg-surface p-1.5 shadow-paper"
+                >
+                  {appendix.items.map((item) => (
+                    <AppendixEntry key={item.label} item={item} onPick={() => setDrop(false)} />
+                  ))}
+                  <div className="mx-2 my-1.5 border-t border-line" />
+                  {appendix.ventures.map((item) => (
+                    <AppendixEntry key={item.label} item={item} onPick={() => setDrop(false)} />
+                  ))}
+                </div>
+              )}
+            </li>
+
+            <li>
+              <NavLink to={nav[2].to} className={linkClasses}>
+                {nav[2].label}
+              </NavLink>
+            </li>
           </ul>
           <ThemeToggle />
         </div>
 
-        {/* Mobile: toggle stays visible next to the hamburger */}
-        <div className="flex items-center gap-2 lg:hidden">
+        {/* ── Mobile top row ── */}
+        <div className="flex items-center justify-end gap-2 lg:hidden">
           <ThemeToggle />
           <button
             type="button"
@@ -71,7 +149,31 @@ export default function Navbar() {
             </svg>
           </button>
         </div>
-      </nav>
+
+        {/* ── Title block — top left; the name goes home to the story ── */}
+        <div className="mt-2">
+          <Link
+            to="/"
+            onClick={() => setOpen(false)}
+            className="font-serif text-4xl font-semibold leading-tight tracking-tight text-fg sm:text-5xl"
+          >
+            {profile.name}
+          </Link>
+          {/* The byline, clickable (owner request): each word routes to
+              its home. Same serif voice; the link only shows its hand
+              on hover. */}
+          <p className="mt-2.5 font-serif text-[15px] text-fg-muted sm:text-lg">
+            {profile.titleLinks.map((t, i) => (
+              <span key={t.label}>
+                {i > 0 && <span className="text-fg-faint"> · </span>}
+                <Link to={t.to} className="transition-colors hover:text-accent hover:underline hover:decoration-accent/40 hover:underline-offset-4">
+                  {t.label}
+                </Link>
+              </span>
+            ))}
+          </p>
+        </div>
+      </div>
 
       {/* Mobile panel */}
       {open && (
@@ -81,7 +183,6 @@ export default function Navbar() {
               <li key={item.to}>
                 <NavLink
                   to={item.to}
-                  end={item.to === '/'}
                   className={({ isActive }) =>
                     [
                       'block border-l-2 py-2.5 pl-4 font-mono text-sm transition-colors',
@@ -90,9 +191,34 @@ export default function Navbar() {
                   }
                   onClick={() => setOpen(false)}
                 >
-                  <span className="text-accent/60">~/</span>
                   {item.label}
                 </NavLink>
+              </li>
+            ))}
+            <li className="mt-2 border-t border-line pt-2">
+              <p className="mono-label py-1.5 pl-4">{appendix.label}</p>
+            </li>
+            {[...appendix.items, ...appendix.ventures].map((item) => (
+              <li key={item.label}>
+                {item.to ? (
+                  <Link
+                    to={item.to}
+                    className="block border-l-2 border-transparent py-2 pl-8 font-mono text-sm text-fg-faint hover:text-fg"
+                    onClick={() => setOpen(false)}
+                  >
+                    {item.label}
+                    {item.note && <span className="tag ml-2 text-[10px]">{item.note}</span>}
+                  </Link>
+                ) : (
+                  <a
+                    href={item.href}
+                    download={item.download}
+                    className="block border-l-2 border-transparent py-2 pl-8 font-mono text-sm text-fg-faint hover:text-fg"
+                    onClick={() => setOpen(false)}
+                  >
+                    {item.label}
+                  </a>
+                )}
               </li>
             ))}
           </ul>

@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { Outlet } from 'react-router-dom';
 import Navbar from './Navbar';
+import SideRail from './SideRail';
 import Footer from './Footer';
 import PageLoader from './PageLoader';
 
@@ -22,6 +23,8 @@ export default function Layout() {
       </a>
 
       <Navbar />
+      {/* The site menu on desktop — fixed at the top left (spec 009). */}
+      <SideRail />
 
       <main id="main" className="flex-1">
         <Suspense fallback={<PageLoader />}>

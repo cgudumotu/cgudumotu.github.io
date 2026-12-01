@@ -4,68 +4,65 @@
  * The panel prefers LIVE numbers from the GitHub API (src/hooks/useGitHub).
  * Everything in this file is either configuration (which skills to show)
  * or the FALLBACK shown while the API loads / if it is rate-limited.
- *
- * ─────────────────────────────────────────────────────────────────────
- * ⚠️  CAROL — values marked [PLACEHOLDER] are stand-ins. The live API
- *     replaces most of them automatically in the browser; the skill
- *     LEVELS and status counts are yours to calibrate honestly.
- * ─────────────────────────────────────────────────────────────────────
  */
 
-export const GITHUB_USER = 'IreneMargherita'
+export const GITHUB_USER = 'cgudumotu'
 export const GITHUB_URL = `https://github.com/${GITHUB_USER}`
 
 /* ------------------------------------------------------------------ */
 /* Skill meters — htop-style gauges                                    */
 /* ------------------------------------------------------------------ */
-/* `level` is 0–10 and is a SELF-ASSESSMENT — calibrate it honestly;
+/* `level` is 0–10 and is a SELF-ASSESSMENT — calibrated honestly;
    reviewers trust a 6 next to a 9 far more than a row of 10s. */
 
 export const skills: { label: string; level: number }[] = [
   { label: 'python', level: 9 },
   { label: 'uncertainty-quant', level: 8 },
-  { label: 'numerical-methods', level: 7 },
-  { label: 'trading-systems', level: 6 },
+  { label: 'testing & ci', level: 8 },
+  { label: 'fastapi/postgres', level: 7 },
   { label: 'typescript/react', level: 6 },
-  { label: 'cloud/aws', level: 4 }, // honest: you said you're learning this
-] // [PLACEHOLDER] levels — adjust to taste
+  { label: 'cloud/aws', level: 4 }, // honest: still learning this
+]
 
 /* ------------------------------------------------------------------ */
 /* Fallbacks while the GitHub API loads (or if it's rate-limited)      */
 /* ------------------------------------------------------------------ */
 
-/** Real at the time of writing (2026-08): github.com/IreneMargherita */
+/** Conservative fallbacks for github.com/cgudumotu — the live API
+ *  replaces every one of these in the visitor's browser. Only repos
+ *  verified public (uq, uncertainty-quantification-dnn) are counted. */
 export const fallback = {
-  repos: 34, // CONFIRMED 2026-08 (public_repos)
-  stars: 0, // [PLACEHOLDER] — live API supplies the real sum
-  since: 2022, // [PLACEHOLDER] — live API supplies created_at year
+  repos: 2, // verified public 2026-11; live API supplies the real count
+  stars: 0, // live API supplies the real sum
+  since: 2023, // live API supplies created_at year
   languages: [
-    { label: 'Python', percent: 45 },
-    { label: 'Jupyter', percent: 25 },
-    { label: 'TypeScript', percent: 18 },
-    { label: 'Other', percent: 12 },
-  ], // [PLACEHOLDER] — live API computes the real split
+    { label: 'Python', percent: 85 },
+    { label: 'Jupyter', percent: 10 },
+    { label: 'Other', percent: 5 },
+  ], // live API computes the real split
   activity: [
-    { year: 2022, cumulative: 4 },
-    { year: 2023, cumulative: 14 },
-    { year: 2024, cumulative: 24 },
-    { year: 2025, cumulative: 30 },
-    { year: 2026, cumulative: 34 },
-  ], // [PLACEHOLDER] shape — live API derives the real curve
+    { year: 2023, cumulative: 1 },
+    { year: 2024, cumulative: 1 },
+    { year: 2025, cumulative: 1 },
+    { year: 2026, cumulative: 2 },
+  ], // live API derives the real curve
 }
 
 /* ------------------------------------------------------------------ */
 /* Facts that do NOT come from GitHub                                  */
 /* ------------------------------------------------------------------ */
 
-export const papers = 1 // CONFIRMED — Computer Physics Communications 317:109853 (2025)
+export const papers = 3 // CPC 2025 (journal) · RANLP 2023 (conference) · Springer 2023 (chapter)
 
 /** The status line under the chart: shipped / building / exploring. */
 export const status = [
-  { glyph: '▲', label: 'shipped', count: 6, tone: 'accent' as const },
-  { glyph: '●', label: 'building', count: 4, tone: 'fg' as const },
-  { glyph: '○', label: 'exploring', count: 3, tone: 'faint' as const },
-] // [PLACEHOLDER] counts
+  // shipped: uqcalibrate 0.1.0 (PyPI) · thesis correction · RAG pipeline · NER systems
+  { glyph: '▲', label: 'shipped', count: 4, tone: 'accent' as const },
+  // building: FinTech platform (Enigma) · uqcalibrate roadmap
+  { glyph: '●', label: 'building', count: 2, tone: 'fg' as const },
+  // exploring: calibration under distribution shift · conformal methods
+  { glyph: '○', label: 'exploring', count: 2, tone: 'faint' as const },
+]
 
 export const panelCaption =
-  'uncertainty quantification in ML · risk-critical trading infrastructure'
+  'uncertainty quantification for deep learning · production FinTech systems'

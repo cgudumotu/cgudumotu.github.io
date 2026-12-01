@@ -7,7 +7,7 @@ export default function Footer() {
     <footer className="section-divider mt-20">
       <div className="container-content flex flex-col items-center gap-4 py-10 text-center">
         <p className="font-mono text-xs text-fg-faint">
-          <span className="text-accent/60">{'//'}</span> {footer.line} · © {year}
+          {footer.line} · © {year}
         </p>
 
         <ul className="flex items-center gap-3">

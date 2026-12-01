@@ -3,17 +3,14 @@ import { experience } from '../data/content';
 import SectionHeading from '../components/SectionHeading';
 import Timeline from '../components/Timeline';
 
-export default function Experience() {
-  usePageTitle('Experience');
+/** /engineering — the industry roles (owner request, spec 009). */
+export default function Engineering() {
+  usePageTitle('Engineering');
 
   return (
     <section className="section">
       <div className="container-content">
-        <SectionHeading
-          code="03. experience"
-          title="Where I've built"
-          lead="Roles, responsibilities, and the measurable difference I made in each — most recent first."
-        />
+        <SectionHeading code="engineering" title="Engineering" />
         <div className="max-w-3xl">
           <Timeline items={experience} />
         </div>

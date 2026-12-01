@@ -1,18 +1,21 @@
 import { lazy } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
 import ScrollToTop from './components/ScrollToTop';
 
 /**
- * React.lazy = code-splitting. Each page below becomes its own JS file that
- * the browser downloads only when the visitor actually navigates there.
- * Analogy: instead of mailing someone the whole encyclopedia, you send the
- * cover + index (the shell), then individual chapters on request.
+ * Spec 010: the research story IS the homepage (like ai-2027 opening on
+ * the scenario). Four menu destinations + the appendix pages.
+ *
+ * Legacy URLs are REDIRECTED, not 404'd — "cool URIs don't change."
  */
-const Home = lazy(() => import('./pages/Home'));
-const Projects = lazy(() => import('./pages/Projects'));
-const Experience = lazy(() => import('./pages/Experience'));
 const Research = lazy(() => import('./pages/Research'));
+const About = lazy(() => import('./pages/About'));
+const Publications = lazy(() => import('./pages/Publications'));
+const Teaching = lazy(() => import('./pages/Teaching'));
+const Engineering = lazy(() => import('./pages/Engineering'));
+const Software = lazy(() => import('./pages/Software'));
+const Ventures = lazy(() => import('./pages/Ventures'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 export default function App() {
@@ -21,14 +24,19 @@ export default function App() {
       <ScrollToTop />
       <Routes>
         <Route element={<Layout />}>
-          <Route index element={<Home />} />
-          <Route path="/projects" element={<Projects />} />
-          <Route path="/experience" element={<Experience />} />
-          <Route path="/research" element={<Research />} />
-          {/* Retired pages (2026-08-14): /awards, /testimonials, /about,
-              /contact. Their URLs fall through to the terminal 404 — the
-              correct HTTP story for pages that no longer exist. Contact
-              lives on as a mailto: link in the hero and footer. */}
+          <Route index element={<Research />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/engineering" element={<Engineering />} />
+          <Route path="/software" element={<Software />} />
+          <Route path="/publications" element={<Publications />} />
+          <Route path="/teaching" element={<Teaching />} />
+          {/* talks merged into /teaching (owner request, 30 Nov) */}
+          <Route path="/talks" element={<Navigate to="/teaching" replace />} />
+          <Route path="/ventures" element={<Ventures />} />
+          {/* Legacy routes from earlier specs */}
+          <Route path="/research" element={<Navigate to="/" replace />} />
+          <Route path="/projects" element={<Navigate to="/software" replace />} />
+          <Route path="/experience" element={<Navigate to="/engineering" replace />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

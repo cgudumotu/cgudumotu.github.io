@@ -24,9 +24,9 @@
     --c-text-faint: 110 104 98; /* #6E6862  ~5.3:1 ✓         */
     --c-line: 214 208 194; /* #D6D0C2 hairlines         */
     --c-line-strong: 26 24 20; /* #1A1814 the hard 1px box  */
-    --c-accent: 122 98 0; /* #7A6200  5.6:1 ✓ — your sunshine, darkened
-                                     just enough to be legible on paper   */
-    --c-accent-soft: 240 232 200; /* #F0E8C8 accent wash       */
+    --c-accent: 128 0 32; /* #800020 burgundy (owner choice, 30 Nov) —
+                                     10.3:1 on the cream canvas ✓          */
+    --c-accent-soft: 242 222 224; /* #F2DEE0 pale rose wash    */
     --c-accent-ink: 255 253 248; /* text that sits ON accent  */
     --c-data: 63 125 88; /* #3F7D58 muted forest green (the ai-2027 line) */
     --c-data-alt: 26 24 20; /* #1A1814 second series     */
@@ -82,29 +82,19 @@
 
   body {
     @apply bg-canvas font-sans text-fg-muted antialiased;
-    /* Blueprint grid — the "engineer's desk". Tuned per theme below. */
-    background-image:
-      radial-gradient(ellipse 80% 50% at 50% -10%, rgb(var(--c-accent) / 0.05), transparent),
-      linear-gradient(rgb(var(--c-text) / var(--grid-alpha)) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(var(--c-text) / var(--grid-alpha)) 1px, transparent 1px);
-    background-size:
-      100% 100%,
-      44px 44px,
-      44px 44px;
+    /* Flat paper, like ai-2027 — the blueprint grid was removed on owner
+       request (30 Nov). Only the faint sunshine wash at the top remains. */
+    background-image: radial-gradient(
+      ellipse 80% 50% at 50% -10%,
+      rgb(var(--c-accent) / 0.05),
+      transparent
+    );
     background-attachment: fixed;
     /* Colour changes are eased so the toggle feels like a dimmer, not a light switch.
        Only bg + text: transitioning `all` on <body> is a performance trap. */
     transition:
       background-color 260ms ease,
       color 260ms ease;
-  }
-
-  /* On paper the grid must be a whisper; on midnight it can be louder. */
-  :root {
-    --grid-alpha: 0.035;
-  }
-  .dark {
-    --grid-alpha: 0.022;
   }
 
   ::selection {

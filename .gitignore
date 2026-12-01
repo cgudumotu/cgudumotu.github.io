@@ -23,3 +23,12 @@ npm-debug.log*
 
 # Scratch: files staged for manual deletion (Cowork cannot delete on Windows)
 _to_delete
+
+_apply_*
+_fix_*
+_to_delete/
+
+# Claude drop-box folders - never commit
+_from_cloud/
+_apply_*/
+_fix_*/

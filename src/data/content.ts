@@ -228,6 +228,9 @@ export interface NavItem {
 }
 
 export const nav: NavItem[] = [
+  // `research` leads the menu and goes HOME — the story is the research
+  // (owner request, 2 Dec; replaces the short-lived `writing` tab).
+  { label: 'research', to: '/' },
   { label: 'engineering', to: '/engineering' },
   { label: 'software', to: '/software' },
   // `appendix` renders as a dropdown between software and about — see
@@ -366,6 +369,9 @@ export const projects: Project[] = [
     links: [
       { label: 'PyPI', url: 'https://pypi.org/project/uqcalibrate/' },
       { label: 'GitHub', url: 'https://github.com/cgudumotu/uq' },
+      // Internal deep-dive page (spec 012) — plain href is fine: the
+      // SPA fallback serves it on a full load.
+      { label: 'deep dive', url: '/uqcalibrate' },
     ],
   },
   {

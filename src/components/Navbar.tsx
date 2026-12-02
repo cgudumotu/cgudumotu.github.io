@@ -76,13 +76,20 @@ export default function Navbar() {
         <div className="hidden items-center justify-end gap-6 lg:flex">
           <ul className="flex items-center gap-6">
             <li>
-              <NavLink to={nav[0].to} className={linkClasses}>
+              {/* `end`: the research tab points at "/" and must not stay
+                  lit on every other route (NavLink matches prefixes). */}
+              <NavLink to={nav[0].to} end={nav[0].to === '/'} className={linkClasses}>
                 {nav[0].label}
               </NavLink>
             </li>
             <li>
               <NavLink to={nav[1].to} className={linkClasses}>
                 {nav[1].label}
+              </NavLink>
+            </li>
+            <li>
+              <NavLink to={nav[2].to} className={linkClasses}>
+                {nav[2].label}
               </NavLink>
             </li>
 
@@ -121,8 +128,8 @@ export default function Navbar() {
             </li>
 
             <li>
-              <NavLink to={nav[2].to} className={linkClasses}>
-                {nav[2].label}
+              <NavLink to={nav[3].to} className={linkClasses}>
+                {nav[3].label}
               </NavLink>
             </li>
           </ul>
@@ -183,6 +190,7 @@ export default function Navbar() {
               <li key={item.to}>
                 <NavLink
                   to={item.to}
+                  end={item.to === '/'}
                   className={({ isActive }) =>
                     [
                       'block border-l-2 py-2.5 pl-4 font-mono text-sm transition-colors',
